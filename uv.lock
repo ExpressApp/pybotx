@@ -725,7 +725,7 @@ wheels = [
 
 [[package]]
 name = "pybotx"
-version = "0.77.2"
+version = "0.77.3a1"
 source = { editable = "." }
 dependencies = [
     { name = "aiocsv" },
