@@ -9,6 +9,7 @@ from pybotx import (
     Bot,
     BotAccount,
     BotAccountWithSecret,
+    ConferenceSourceTypes,
     HandlerCollector,
     lifespan_wrapper,
 )
@@ -21,18 +22,23 @@ pytestmark = [
 ]
 
 
+@pytest.mark.parametrize("source", ["messaging", "conference_bot", None])
 async def test__conference_deleted_succeed(
     bot_account: BotAccountWithSecret,
     bot_id: UUID,
     host: str,
     call_id: UUID,
     api_incoming_message_factory: Callable[..., dict[str, Any]],
+    source: str | None,
 ) -> None:
     # - Arrange -
+    data = {"call_id": str(call_id)}
+    if source is not None:
+        data["source"] = source
     payload = api_incoming_message_factory(
         body="system:conference_deleted",
         command_type="system",
-        data={"call_id": str(call_id)},
+        data=data,
         bot_id=bot_id,
         host=host,
     )
@@ -61,6 +67,7 @@ async def test__conference_deleted_succeed(
             bot=BotAccount(id=bot_id, host=host),
             raw_command=payload,
             call_id=call_id,
+            source=ConferenceSourceTypes(source or "messaging"),
         ),
     )
 

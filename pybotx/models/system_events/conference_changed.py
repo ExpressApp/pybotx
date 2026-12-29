@@ -15,6 +15,7 @@ from pybotx.models.enums import (
     BotAPIConferenceLinkTypes,
     BotAPISystemEventTypes,
     ConferenceLinkTypes,
+    ConferenceSourceTypes,
     convert_conference_link_type_to_domain,
 )
 from pydantic import Field
@@ -40,6 +41,7 @@ class ConferenceChangedEvent(BotCommandBase):
         operation: operation.
         sip_number: sip number conference.
         start_at: end conference.
+        source: source of conference change.
     """
 
     access_code: str | None
@@ -57,6 +59,7 @@ class ConferenceChangedEvent(BotCommandBase):
     operation: str
     sip_number: int | None
     start_at: datetime
+    source: ConferenceSourceTypes = ConferenceSourceTypes.MESSAGING
 
 
 class BotAPIConferenceChangedData(VerifiedPayloadBaseModel):
@@ -75,6 +78,7 @@ class BotAPIConferenceChangedData(VerifiedPayloadBaseModel):
     operation: str
     sip_number: int | None
     start_at: datetime
+    source: ConferenceSourceTypes = ConferenceSourceTypes.MESSAGING
 
 
 class BotAPIConferenceChangedPayload(BotAPIBaseSystemEventPayload):
@@ -110,4 +114,5 @@ class BotAPIConferenceChanged(BotAPIBaseCommand):
             operation=self.payload.data.operation,
             sip_number=self.payload.data.sip_number,
             start_at=self.payload.data.start_at,
+            source=self.payload.data.source,
         )
