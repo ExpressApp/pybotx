@@ -97,6 +97,11 @@ class StrEnum(str, Enum):  # (pydantic needs this inheritance)
     # TODO: Use plain enums after migrating to Pydantic 2.0
 
 
+class ConferenceSourceTypes(StrEnum):
+    MESSAGING = "messaging"
+    CONFERENCE_BOT = "conference_bot"
+
+
 class ChatLinkTypes(StrEnum):
     PUBLIC = "public"
     TRUSTS = "trusts"

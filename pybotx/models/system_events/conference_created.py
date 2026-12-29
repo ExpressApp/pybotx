@@ -10,7 +10,7 @@ from pybotx.models.base_command import (
     BotCommandBase,
 )
 from pybotx.models.bot_account import BotAccount
-from pybotx.models.enums import BotAPISystemEventTypes
+from pybotx.models.enums import BotAPISystemEventTypes, ConferenceSourceTypes
 from pydantic import Field
 
 
@@ -20,13 +20,16 @@ class ConferenceCreatedEvent(BotCommandBase):
 
     Attributes:
         call_id: id conference.
+        source: source of conference creation.
     """
 
     call_id: UUID
+    source: ConferenceSourceTypes = ConferenceSourceTypes.MESSAGING
 
 
 class BotAPIConferenceCreatedData(VerifiedPayloadBaseModel):
     call_id: UUID
+    source: ConferenceSourceTypes = ConferenceSourceTypes.MESSAGING
 
 
 class BotAPIConferenceCreatedPayload(BotAPIBaseSystemEventPayload):
@@ -46,4 +49,5 @@ class BotAPIConferenceCreated(BotAPIBaseCommand):
             ),
             raw_command=raw_command,
             call_id=self.payload.data.call_id,
+            source=self.payload.data.source,
         )

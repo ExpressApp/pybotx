@@ -10,6 +10,7 @@ from pybotx import (
     Bot,
     BotAccount,
     BotAccountWithSecret,
+    ConferenceSourceTypes,
     HandlerCollector,
     lifespan_wrapper,
 )
@@ -24,6 +25,7 @@ pytestmark = [
 ]
 
 
+@pytest.mark.parametrize("source", ["messaging", "conference_bot", None])
 async def test__conference_changed_succeed(
     bot_account: BotAccountWithSecret,
     datetime_formatter: Callable[[str], datetime],
@@ -31,6 +33,7 @@ async def test__conference_changed_succeed(
     call_id: UUID,
     host: str,
     api_incoming_message_factory: Callable[..., dict[str, Any]],
+    source: str | None,
 ) -> None:
     # - Arrange -
     conference_change_data = cast(
@@ -40,6 +43,8 @@ async def test__conference_changed_succeed(
             link_type="public",
         ),  # type: ignore[no-untyped-call]
     )
+    if source is not None:
+        conference_change_data["source"] = source
     payload = api_incoming_message_factory(
         body="system:conference_changed",
         command_type="system",
@@ -86,6 +91,7 @@ async def test__conference_changed_succeed(
             operation=conference_change_data["operation"],
             sip_number=conference_change_data["sip_number"],
             start_at=datetime_formatter(conference_change_data["start_at"]),
+            source=ConferenceSourceTypes(source or "messaging"),
         ),
     )
 
